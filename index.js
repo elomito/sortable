@@ -20,7 +20,36 @@ const Interval = setInterval(() => {
   }
 }, 10000);
 
-function Sort() {}
+// Sort takes a data array, the name of the field to sort by, and the sort direction(asc or desc), and returns a sorted array
+function Sort(data, field, direction = "asc") {
+  if (!Array.isArray(data)) return [];
+
+  // Create a copy to not mutate the original data
+  let copy = [...data];
+
+  copy.sort((a, b) => {
+    let valA = a[field];
+    let valB = b[field];
+
+    if (typeof parseInt(valA, 10) === "number" && typeof parseInt(valB, 10) === "number") {
+      return a - b;
+    }
+
+    const strA = String(valA).toLowerCase();
+    const strB = String(valB).toLowerCase();
+
+    if (strA < strB) return -1;
+    if (strA > strB) return 1;
+
+    return 0;
+  });
+
+  if (direction === "desc") {
+    copy.reverse();
+  }
+
+  return copy;
+}
 
 // Paginate takes a data array, the page number and page size, and returns a data array with "pageSize" number of elements
 function Paginate(data, page, pageSize) {
