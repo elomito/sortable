@@ -24,4 +24,13 @@ function Sort() {}
 
 function Paginate() {}
 
-function Search() {}
+function Search(field) {
+
+}
+
+function Display(data){
+  const table = document.getElementById("table-data")
+  Array(data).map((it)=>{
+    table.n
+  })
+}
