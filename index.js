@@ -1,18 +1,24 @@
 let villains = [];
-fetchData();
 
-// const Interval = setInterval(() => {
-//   if (villains.length > 0) {
-//     villains = fetchData();
-//     clearInterval(Interval);
-//   }
-// }, 10000);
+const Interval = setInterval(() => {
+  if (villains.length > 0) {
+    Display();
+    clearInterval(Interval);
+  } else {
+    fetchData();
+  }
+}, 5000);
 
-const table = document.getElementById("villains-table");
+const tbody = document.querySelector("#villains-table tbody");
+const button = document.getElementById("load");
+
+button.addEventListener("click", () => {
+  Display();
+});
 
 async function fetchData() {
   const data = await fetch(
-    "https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json",
+    "https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json"
   )
     .then((response) => response.json())
     .catch((it) => {
@@ -30,30 +36,49 @@ function Paginate() {}
 function Search(field) {}
 
 function Display() {
-  Array(villains).map((it, index) => {
+  tbody.innerHTML = "";
+  villains.map((it) => {
     console.log(it);
     //add row and colums
-    const row = table.insertRow(index);
-    const icon = row.insertCell(0);
-    const name = row.insertCell(1);
-    const full_name = row.insertCell(2);
-    const powerstat = row.insertCell(3);
-    const race = row.insertCell(4);
-    const gender = row.insertCell(5);
-    const height = row.insertCell(6);
-    const weight = row.insertCell(7);
-    const place_of_birth = row.insertCell(8);
-    const alignment = row.insertCell(9);
+    const row = document.createElement("tr");
+    const icon = document.createElement("td");
+    const img = document.createElement("img");
+    const name = document.createElement("td");
+    const full_name = document.createElement("td");
+    const powerstat = document.createElement("td");
+    const race = document.createElement("td");
+    const gender = document.createElement("td");
+    const height = document.createElement("td");
+    const weight = document.createElement("td");
+    const place_of_birth = document.createElement("td");
+    const alignment = document.createElement("td");
+
+    img.src = it?.images.xs;
+    img.style.width = "60px";
+    icon.appendChild(img);
 
     //set data
-    name.textContent = it.name;
-    // full_name.textContent = it.biography"]["fullName"];
-    powerstat.textContent = it.name.powerstats.toString();
-    race.textContent = it.appearance.race;
-    gender.textContent = it.appearance.gender;
-    height.textContent = it.appearance.height;
-    weight.textContent = it.appearance.weight;
-    place_of_birth.textContent = it.biography.placeOfBirth;
-    alignment.textContent = it.biography.alignment;
+    name.textContent = it?.name || "NA";
+    full_name.textContent = it?.biography?.fullName || "NA";
+    powerstat.textContent = it?.name?.powerstats?.toString() || "NA";
+    race.textContent = it?.appearance?.race || "NA";
+    gender.textContent = it?.appearance?.gender || "NA";
+    height.textContent = it?.appearance?.height || "NA";
+    weight.textContent = it?.appearance?.weight || "NA";
+    place_of_birth.textContent = it?.biography?.placeOfBirth || "NA";
+    alignment.textContent = it?.biography?.alignment || "NA";
+
+    row.appendChild(icon);
+    row.appendChild(name);
+    row.appendChild(full_name);
+    row.appendChild(powerstat);
+    row.appendChild(race);
+    row.appendChild(gender);
+    row.appendChild(height);
+    row.appendChild(weight);
+    row.appendChild(place_of_birth);
+    row.appendChild(alignment);
+
+    tbody.appendChild(row);
   });
 }
