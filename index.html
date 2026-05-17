@@ -1,26 +1,24 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-  </head>
-  <body>
-    <button onclick="Display()">Load Data</button>
-    <table id="villains-table">
-      <thead>
-        <td>Icon</td>
-        <td>Name</td>
-        <td>Full Name</td>
-        <td>Powerstats</td>
-        <td>Race</td>
-        <td>Gender</td>
-        <td>Height</td>
-        <td>Weight</td>
-        <td>Place of Birth</td>
-        <td>Alignment</td>
-      </thead>
-    </table>
-    <script src="./index.js"></script>
-  </body>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Sortable</title>
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<main class="container">
+			<header>
+				<h1>Superhero</h1>
+				<p class="lead"> Analyze the world’s so-called “superheroes.”</p>
+			</header>
+
+			<section class="controls" aria-label="controls">
+				<label for="search">Search:</label>
+				<input id="search" type="search" placeholder="Type to search by name..." />
+
+			<script src="index.js" defer></script>
+		</main>
+	</body>
 </html>
+
