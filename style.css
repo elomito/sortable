@@ -36,3 +36,16 @@ header h1 {
 	color: #9eb2ce;
 	font-size: 1rem;
 }
+/* CONTROLS */
+
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 20px;
+	padding: 18px;
+	background: #0d1b2d;
+	border: 1px solid #1d3557;
+	border-radius: 12px;
+}
