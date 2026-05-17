@@ -44,6 +44,77 @@ function getNestedValue(obj, path) {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
 }
 
+function isMissingMeasurement(value) {
+  if (!Array.isArray(value)) return isMissing(value);
+
+  const cleaned = value.map(v => String(v).trim().toLowerCase());
+
+  const imperial = cleaned[0] || "";
+  const metric = cleaned[1] || "";
+
+  const imperialMissing =
+    imperial === "" || imperial === "-" || imperial === "- lb" || imperial === "0 lb";
+
+  const metricMissing =
+    metric === "" || metric === "-" || metric === "0 cm" || metric === "0 kg";
+
+  return imperialMissing && metricMissing;
+}
+
+function parseHeight(value) {
+  if (isMissingMeasurement(value)) return NaN;
+  if (!Array.isArray(value)) return NaN;
+
+  const [imperial, metric] = value;
+
+  if (imperial) {
+    const match = String(imperial).match(/(\d+)'\s*(\d+)?/);
+    if (match) {
+      const feet = parseInt(match[1], 10);
+      const inches = parseInt(match[2] || "0", 10);
+      return feet * 12 + inches;
+    }
+  }
+
+  if (metric) {
+    const text = String(metric).toLowerCase().trim();
+
+    if (text.includes("cm")) {
+      const n = parseFloat(text);
+      if (!isNaN(n)) return n / 2.54;
+    }
+
+    if (text.includes("m")) {
+      const n = parseFloat(text);
+      if (!isNaN(n)) return (n * 100) / 2.54;
+    }
+  }
+
+  return NaN;
+}
+
+function parseWeight(value) {
+  if (isMissingMeasurement(value)) return NaN;
+  if (!Array.isArray(value)) return NaN;
+
+  const [imperial, metric] = value;
+
+  if (imperial) {
+    const lbs = parseFloat(String(imperial));
+    if (!isNaN(lbs) && lbs > 0) return lbs;
+  }
+
+  if (metric) {
+    const text = String(metric).toLowerCase().trim();
+    if (text.includes("kg")) {
+      const kg = parseFloat(text);
+      if (!isNaN(kg) && kg > 0) return kg * 2.20462;
+    }
+  }
+
+  return NaN;
+}
+
 function Sort(data, field, direction = "asc") {
   if (!Array.isArray(data)) return [];
   const dir = direction === "desc" ? -1 : 1;
@@ -56,6 +127,30 @@ function Sort(data, field, direction = "asc") {
     if (isMissing(va) && isMissing(vb)) return 0;
     if (isMissing(va)) return 1;
     if (isMissing(vb)) return -1;
+
+
+    if (field === "appearance.height") {
+      const na = parseHeight(va);
+      const nb = parseHeight(vb);
+
+      if (isNaN(na) && isNaN(nb)) return 0;
+      if (isNaN(na)) return 1;
+      if (isNaN(nb)) return -1;
+
+      return (na - nb) * dir;
+    }
+
+    if (field === "appearance.weight") {
+      const na = parseWeight(va);
+      const nb = parseWeight(vb);
+
+      if (isNaN(na) && isNaN(nb)) return 0;
+      if (isNaN(na)) return 1;
+      if (isNaN(nb)) return -1;
+
+      return (na - nb) * dir;
+    }
+
 
     const na = extractNumber(va);
     const nb = extractNumber(vb);
