@@ -1,23 +1,23 @@
 let villains = [];
 
-const Interval = setInterval(() => {
-  if (villains.length > 0) {
-    Display();
-    clearInterval(Interval);
-  } else {
-    fetchData();
-  }
-}, 5000);
+// const Interval = setInterval(() => {
+//   if (villains.length > 0) {
+//     Display();
+//     clearInterval(Interval);
+//   } else {
+//     fetchData();
+//   }
+// }, 5000);
 
 const tbody = document.querySelector("#villains-table tbody");
 const button = document.getElementById("load");
 
-button.addEventListener("click", () => {
-  Display();
-});
+// button.addEventListener("click", () => {
+//   Display();
+// });
 
 async function fetchData() {
-  const data = await fetch(
+  const allVillains = await fetch(
     "https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json"
   )
     .then((response) => response.json())
@@ -26,7 +26,7 @@ async function fetchData() {
       return;
     });
 
-  villains = data;
+  return allVillains;
 }
 
 // Sort takes a data array, the name of the field to sort by, and the sort direction(asc or desc), and returns a sorted array
@@ -80,13 +80,14 @@ function Paginate(data, page, pageSize) {
   return data.slice(offset, offset + pageSize)
 }
 
-function Search(field) {
-
+function Search(data, searchTerm, field = "name") {
+  let filtered = data.filter(it => it.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  return filtered;
 }
 
-function Display() {
+function Display(data) {
   tbody.innerHTML = "";
-  villains.map((it) => {
+  data.map((it) => {
     console.log(it);
     //add row and colums
     const row = document.createElement("tr");
@@ -131,3 +132,17 @@ function Display() {
     tbody.appendChild(row);
   });
 }
+
+// Event listeners
+document.addEventListener("DOMContentLoaded", async () => {
+  const allVillains = await fetchData();
+  villains = allVillains;
+  Display(villains);
+})
+
+const searchElem = document.getElementById("search");
+
+searchElem.addEventListener("input", (e) => {
+  let filtered = Search(e.target.value);
+  Display(filtered);
+})
