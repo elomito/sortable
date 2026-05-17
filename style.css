@@ -180,3 +180,17 @@ td img {
 	border-radius: 50%;
 	border: 2px solid #27496d;
 }
+/* PAGINATION */
+
+.pagination {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 15px;
+	margin-top: 20px;
+}
+
+#pageInfo {
+	color: #aac4e8;
+	font-weight: bold;
+}
