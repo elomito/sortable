@@ -28,7 +28,6 @@
 			</section>
 
 			<section class="table-wrap">
-         <button onclick="Display()">Load Data</button>
 					<table id="villains-table">
 						<thead>
 							<tr>
@@ -51,96 +50,12 @@
 			</section>
 
 			<nav class="pagination" aria-label="Pagination">
-				<button id="prevPage" disabled>Prev</button>
+				<button id="prevPage">Prev</button>
 				<span id="pageInfo">0 / 0</span>
-				<button id="nextPage" disabled>Next</button>
+				<button id="nextPage">Next</button>
 			</nav>
 
 			<script src="index.js" defer></script>
-			<script>
-			// Sorting behavior for table headers (works purely within index.html)
-			(function(){
-			  function isMissing(v){
-			    if(v===undefined || v===null) return true;
-			    const s = String(v).trim().toLowerCase();
-			    return s === '' || s === '-' || s === 'unknown' || s === 'n/a' || s === 'null';
-			  }
-
-			  function extractNumber(s){
-			    if(!s) return NaN;
-			    const m = String(s).match(/-?\d+(?:[\.,]\d+)?/g);
-			    if(!m) return NaN;
-			    // use the first numeric token
-			    return parseFloat(m[0].replace(/,/g, ''));
-			  }
-
-			  function getCellValue(row, idx){
-			    const cell = row.children[idx];
-			    if(!cell) return '';
-			    return cell.textContent || '';
-			  }
-
-			  function sortTable(table, idx, dir){
-			    const tbody = table.tBodies[0];
-			    if(!tbody) return;
-			    const rows = Array.from(tbody.rows);
-			    const stabilized = rows.map((r,i)=>({r,i}));
-			    stabilized.sort((a,b)=>{
-			      const va = getCellValue(a.r, idx);
-			      const vb = getCellValue(b.r, idx);
-			      const aMissing = isMissing(va);
-			      const bMissing = isMissing(vb);
-			      if(aMissing && bMissing) return a.i - b.i;
-			      if(aMissing) return 1; // always push missing to the end
-			      if(bMissing) return -1;
-			      const na = extractNumber(va);
-			      const nb = extractNumber(vb);
-			      const bothNum = !isNaN(na) && !isNaN(nb);
-			      if(bothNum){
-			        const diff = na - nb;
-			        return diff === 0 ? a.i - b.i : diff * dir;
-			      }
-			      const sa = String(va).trim().toLowerCase();
-			      const sb = String(vb).trim().toLowerCase();
-			      if(sa < sb) return -1 * dir;
-			      if(sa > sb) return 1 * dir;
-			      return a.i - b.i;
-			    });
-			    const frag = document.createDocumentFragment();
-			    stabilized.forEach(item => frag.appendChild(item.r));
-			    tbody.appendChild(frag);
-			  }
-
-			  document.addEventListener('DOMContentLoaded', function(){
-			    const table = document.getElementById('villains-table');
-			    if(!table) return;
-			    const headers = table.tHead.querySelectorAll('th');
-			    let currentCol = -1;
-			    let currentDir = 1; // 1 = asc, -1 = desc
-			    headers.forEach((th, idx)=>{
-			      if(!th.classList.contains('sortable')) return;
-			      th.style.cursor = 'pointer';
-			      th.addEventListener('click', ()=>{
-			        const same = currentCol === idx;
-			        currentDir = same ? -currentDir : 1;
-			        currentCol = idx;
-			        headers.forEach(h=>h.removeAttribute('aria-sort'));
-			        th.setAttribute('aria-sort', currentDir === 1 ? 'ascending' : 'descending');
-			        sortTable(table, idx, currentDir);
-			      });
-			    });
-
-			    // default sort by name column (data-key="name") if present
-			    let nameIdx = -1;
-			    headers.forEach((th,i)=>{ if(th.dataset.key === 'name') nameIdx = i; });
-			    if(nameIdx >= 0){
-			      currentCol = nameIdx; currentDir = 1;
-			      headers[nameIdx].setAttribute('aria-sort','ascending');
-			      sortTable(table, nameIdx, 1);
-			    }
-			  });
-			})();
-			</script>
 		</main>
 	</body>
 </html>
