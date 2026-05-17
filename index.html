@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Sortable</title>
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<main class="container">
+			<header>
+				<h1>Superhero</h1>
+				<p class="lead"> Analyze the world’s so-called “superheroes.”</p>
+			</header>
+
+			<section class="controls" aria-label="controls">
+				<label for="search">Search:</label>
+				<input id="search" type="search" placeholder="Type to search by name..." />
+
+				<label for="pageSize">Page size:</label>
+				<select id="pageSize">
+					<option value="10">10</option>
+					<option value="20" selected>20</option>
+					<option value="50">50</option>
+					<option value="100">100</option>
+					<option value="all">All</option>
+				</select>
+			</section>
+
+			<section class="table-wrap">
+         <button onclick="Display()">Load Data</button>
+				<table id="villains-table">
+					<thead>
+        <td>Icon</td>
+        <td>Name</td>
+        <td>Full Name</td>
+        <td>Powerstats</td>
+        <td>Race</td>
+        <td>Gender</td>
+        <td>Height</td>
+        <td>Weight</td>
+        <td>Place of Birth</td>
+        <td>Alignment</td>
+      </thead>
+					<tbody>
+						<!-- to be populated by index.js -->
+					</tbody>
+				</table>
+			</section>
+
+			<nav class="pagination" aria-label="Pagination">
+				<button id="prevPage" disabled>Prev</button>
+				<span id="pageInfo">0 / 0</span>
+				<button id="nextPage" disabled>Next</button>
+			</nav>
+
+			<script src="index.js" defer></script>
+		</main>
+	</body>
+</html>
+
