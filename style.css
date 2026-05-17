@@ -92,3 +92,91 @@ button:disabled {
 	cursor: not-allowed;
 	transform: none;
 }
+
+/* TABLE WRAPPER */
+
+.table-wrap {
+	background: #0d1b2d;
+	border: 1px solid #1d3557;
+	border-radius: 12px;
+	overflow: hidden;
+	overflow-x: auto;
+}
+
+/* TABLE */
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	min-width: 1200px;
+}
+
+/* HEADER */
+
+thead {
+	background: #11243d;
+}
+
+th {
+	padding: 15px;
+	text-align: left;
+	font-size: 0.95rem;
+	color: #7fb3ff;
+	border-bottom: 1px solid #1f3652;
+	position: sticky;
+	top: 0;
+	background: #11243d;
+	z-index: 10;
+	user-select: none;
+	transition: 0.2s ease;
+}
+
+/* SORTABLE EFFECT */
+
+th.sortable:hover {
+	background: #16304f;
+	color: white;
+}
+
+/* SORT ICONS */
+
+th[aria-sort="ascending"]::after {
+	content: " ▲";
+	font-size: 0.8rem;
+	color: #5fa8ff;
+}
+
+th[aria-sort="descending"]::after {
+	content: " ▼";
+	font-size: 0.8rem;
+	color: #5fa8ff;
+}
+
+/* BODY */
+
+td {
+	padding: 14px;
+	border-bottom: 1px solid #16273d;
+	color: #d7e1f0;
+	font-size: 0.92rem;
+}
+
+/* ROW HOVER */
+
+tbody tr {
+	transition: background 0.2s ease;
+}
+
+tbody tr:hover {
+	background: rgba(95, 168, 255, 0.08);
+}
+
+/* HERO ICONS */
+
+td img {
+	width: 48px;
+	height: 48px;
+	object-fit: cover;
+	border-radius: 50%;
+	border: 2px solid #27496d;
+}
