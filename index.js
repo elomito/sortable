@@ -28,9 +28,6 @@ async function fetchData() {
   return allVillains;
 }
 
-
-
-
 function isMissing(v) {
   if (v === undefined || v === null) return true;
   const s = String(v).trim().toLowerCase();
@@ -71,40 +68,6 @@ function Sort(data, field, direction = "asc") {
     return 0;
   });
 }
-
-
-
-
-// // Sort takes a data array, the name of the field to sort by, and the sort direction(asc or desc), and returns a sorted array
-// function Sort(data, field, direction = "asc") {
-//   if (!Array.isArray(data)) return [];
-
-//   // Create a copy to not mutate the original data
-//   let copy = [...data];
-
-//   copy.sort((a, b) => {
-//     let valA = a[field];
-//     let valB = b[field];
-
-//     if (typeof parseInt(valA, 10) === "number" && typeof parseInt(valB, 10) === "number") {
-//       return a - b;
-//     }
-
-//     const strA = String(valA).toLowerCase();
-//     const strB = String(valB).toLowerCase();
-
-//     if (strA < strB) return -1;
-//     if (strA > strB) return 1;
-
-//     return 0;
-//   });
-
-//   if (direction === "desc") {
-//     copy.reverse();
-//   }
-
-//   return copy;
-// }
 
 // Paginate takes a data array, the page number and page size, and returns a data array with "pageSize" number of elements
 function Paginate(data, page, pageSize) {
@@ -156,7 +119,11 @@ function Display(data) {
     //set data
     name.textContent = it?.name || "NA";
     full_name.textContent = it?.biography?.fullName || "NA";
-    powerstat.textContent = it?.name?.powerstats?.toString() || "NA";
+    powerstat.textContent = it?.powerstats ? 
+    Object.entries(it.powerstats)
+      .map(([key, val]) => `${key}: ${val}`)
+      .join('\n')
+      : "NA";
     race.textContent = it?.appearance?.race || "NA";
     gender.textContent = it?.appearance?.gender || "NA";
     height.textContent = it?.appearance?.height || "NA";
@@ -201,6 +168,12 @@ const searchElem = document.getElementById("search");
 
 searchElem.addEventListener("input", (e) => {
   let filtered = Search(sorted, e.target.value);
+  page = 1;
+
+  const totalPages = Math.ceil(filtered.length / pageSize);
+  const pageInfo = document.getElementById("pageInfo");
+  pageInfo.textContent = `${page} / ${totalPages}`;
+
   Display(Paginate(filtered, page, pageSize));
 })
 
@@ -210,7 +183,7 @@ const prevBtn = document.getElementById("prevPage");
 
 nextBtn.addEventListener("click", () => {
   const totalPages = Math.ceil(
-		villains.length / pageSize
+		sorted.length / pageSize
 	);
   const pageInfo = document.getElementById("pageInfo");
 
@@ -218,13 +191,14 @@ nextBtn.addEventListener("click", () => {
 		page++;
     pageInfo.textContent = `${page} / ${totalPages}`;
     
+    document.getElementById("search").value = "";
     Display(Paginate(sorted, page, pageSize));
 	}
 })
 
 prevBtn.addEventListener("click", () => {
   const totalPages = Math.ceil(
-		villains.length / pageSize
+		sorted.length / pageSize
 	);
   const pageInfo = document.getElementById("pageInfo");
 
@@ -233,6 +207,8 @@ prevBtn.addEventListener("click", () => {
   }
 
   pageInfo.textContent = `${page} / ${totalPages}`;
+  
+  document.getElementById("search").value = "";
   Display(Paginate(sorted, page, pageSize));
 })
 
@@ -245,6 +221,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     sorted = Sort(villains, sortState.field, sortState.direction);
     page = 1;
+
+    const totalPages = Math.ceil(sorted.length / pageSize);
+    const pageInfo = document.getElementById("pageInfo");
+    pageInfo.textContent = `${page} / ${totalPages}`;
+
     Display(Paginate(sorted, page, pageSize));
   }
 
@@ -264,4 +245,23 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   applySort();
+});
+
+// Select
+const select = document.getElementById('pageSize');
+
+select.addEventListener('change', (e) => {
+  pageSize = parseInt(e.target.value);
+  if (isNaN(pageSize)) {
+      Display(Paginate(sorted, page, sorted.length));
+  } else {
+      Display(Paginate(sorted, page, pageSize));
+  }
+
+  const totalPages = Math.ceil(
+		sorted.length / (isNaN(pageSize) ? sorted.length : pageSize)
+	);
+  
+  const pageInfo = document.getElementById("pageInfo");
+  pageInfo.textContent = `${page} / ${totalPages}`;
 });
