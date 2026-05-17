@@ -1,4 +1,7 @@
 let villains = [];
+let page = 1;
+let pageSize = 20;
+let sorted = [...villains];
 
 // const Interval = setInterval(() => {
 //   if (villains.length > 0) {
@@ -11,10 +14,6 @@ let villains = [];
 
 const tbody = document.querySelector("#villains-table tbody");
 const button = document.getElementById("load");
-
-// button.addEventListener("click", () => {
-//   Display();
-// });
 
 async function fetchData() {
   const allVillains = await fetch(
@@ -29,36 +28,83 @@ async function fetchData() {
   return allVillains;
 }
 
-// Sort takes a data array, the name of the field to sort by, and the sort direction(asc or desc), and returns a sorted array
+
+
+
+function isMissing(v) {
+  if (v === undefined || v === null) return true;
+  const s = String(v).trim().toLowerCase();
+  return s === "" || s === "-" || s === "unknown" || s === "n/a" || s === "null";
+}
+
+function extractNumber(v) {
+  const m = String(v).match(/-?\d+(?:[.,]\d+)?/g);
+  if (!m) return NaN;
+  return parseFloat(m[0].replace(/,/g, ""));
+}
+
+function getNestedValue(obj, path) {
+  return path.split(".").reduce((acc, key) => acc?.[key], obj);
+}
+
 function Sort(data, field, direction = "asc") {
   if (!Array.isArray(data)) return [];
+  const dir = direction === "desc" ? -1 : 1;
 
-  // Create a copy to not mutate the original data
-  let copy = [...data];
+  return [...data].sort((a, b) => {
+    const va = getNestedValue(a, field);
+    const vb = getNestedValue(b, field);
 
-  copy.sort((a, b) => {
-    let valA = a[field];
-    let valB = b[field];
+    // Missing values always go to the bottom regardless of direction
+    if (isMissing(va) && isMissing(vb)) return 0;
+    if (isMissing(va)) return 1;
+    if (isMissing(vb)) return -1;
 
-    if (typeof parseInt(valA, 10) === "number" && typeof parseInt(valB, 10) === "number") {
-      return a - b;
-    }
+    const na = extractNumber(va);
+    const nb = extractNumber(vb);
+    if (!isNaN(na) && !isNaN(nb)) return (na - nb) * dir;
 
-    const strA = String(valA).toLowerCase();
-    const strB = String(valB).toLowerCase();
-
-    if (strA < strB) return -1;
-    if (strA > strB) return 1;
-
+    const sa = String(va).trim().toLowerCase();
+    const sb = String(vb).trim().toLowerCase();
+    if (sa < sb) return -1 * dir;
+    if (sa > sb) return 1 * dir;
     return 0;
   });
-
-  if (direction === "desc") {
-    copy.reverse();
-  }
-
-  return copy;
 }
+
+
+
+
+// // Sort takes a data array, the name of the field to sort by, and the sort direction(asc or desc), and returns a sorted array
+// function Sort(data, field, direction = "asc") {
+//   if (!Array.isArray(data)) return [];
+
+//   // Create a copy to not mutate the original data
+//   let copy = [...data];
+
+//   copy.sort((a, b) => {
+//     let valA = a[field];
+//     let valB = b[field];
+
+//     if (typeof parseInt(valA, 10) === "number" && typeof parseInt(valB, 10) === "number") {
+//       return a - b;
+//     }
+
+//     const strA = String(valA).toLowerCase();
+//     const strB = String(valB).toLowerCase();
+
+//     if (strA < strB) return -1;
+//     if (strA > strB) return 1;
+
+//     return 0;
+//   });
+
+//   if (direction === "desc") {
+//     copy.reverse();
+//   }
+
+//   return copy;
+// }
 
 // Paginate takes a data array, the page number and page size, and returns a data array with "pageSize" number of elements
 function Paginate(data, page, pageSize) {
@@ -134,15 +180,88 @@ function Display(data) {
 }
 
 // Event listeners
+// Document load
 document.addEventListener("DOMContentLoaded", async () => {
   const allVillains = await fetchData();
   villains = allVillains;
-  Display(villains);
+  Display(Paginate(villains, page, pageSize));
+
+  sorted = [...villains];
+
+  const totalPages = Math.ceil(
+		villains.length / pageSize
+	);
+
+  const pageInfo = document.getElementById("pageInfo");
+  pageInfo.textContent = `${page} / ${totalPages}`;
 })
 
+// Search element
 const searchElem = document.getElementById("search");
 
 searchElem.addEventListener("input", (e) => {
-  let filtered = Search(e.target.value);
-  Display(filtered);
+  let filtered = Search(sorted, e.target.value);
+  Display(Paginate(filtered, page, pageSize));
 })
+
+// Pagination buttons
+const nextBtn = document.getElementById("nextPage");
+const prevBtn = document.getElementById("prevPage");
+
+nextBtn.addEventListener("click", () => {
+  const totalPages = Math.ceil(
+		villains.length / pageSize
+	);
+  const pageInfo = document.getElementById("pageInfo");
+
+	if (page < totalPages) {
+		page++;
+    pageInfo.textContent = `${page} / ${totalPages}`;
+    
+    Display(Paginate(sorted, page, pageSize));
+	}
+})
+
+prevBtn.addEventListener("click", () => {
+  const totalPages = Math.ceil(
+		villains.length / pageSize
+	);
+  const pageInfo = document.getElementById("pageInfo");
+
+  if (page > 1) {
+    page--;
+  }
+
+  pageInfo.textContent = `${page} / ${totalPages}`;
+  Display(Paginate(sorted, page, pageSize));
+})
+
+// Sorting
+document.addEventListener("DOMContentLoaded", () => {
+  let sortState = { field: "name", direction: "asc" };
+
+  function applySort() {
+    document.getElementById("search").value = "";
+
+    sorted = Sort(villains, sortState.field, sortState.direction);
+    page = 1;
+    Display(Paginate(sorted, page, pageSize));
+  }
+
+  document.querySelectorAll("#villains-table th.sortable").forEach(th => {
+    th.style.cursor = "pointer";
+    th.addEventListener("click", () => {
+      const field = th.dataset.key;
+      sortState.direction =
+        sortState.field === field && sortState.direction === "asc" ? "desc" : "asc";
+      sortState.field = field;
+
+      document.querySelectorAll("#villains-table th").forEach(h => h.removeAttribute("aria-sort"));
+      th.setAttribute("aria-sort", sortState.direction === "asc" ? "ascending" : "descending");
+
+      applySort();
+    });
+  });
+
+  applySort();
+});
