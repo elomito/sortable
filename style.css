@@ -49,3 +49,23 @@ header h1 {
 	border: 1px solid #1d3557;
 	border-radius: 12px;
 }
+/* INPUTS */
+
+input,
+select {
+	padding: 10px 14px;
+	background: #13243a;
+	border: 1px solid #27496d;
+	border-radius: 8px;
+	color: white;
+	outline: none;
+	font-size: 0.95rem;
+	transition: 0.2s ease;
+}
+
+input:focus,
+select:focus {
+	border-color: #5fa8ff;
+	box-shadow: 0 0 8px rgba(95, 168, 255, 0.4);
+}
+
