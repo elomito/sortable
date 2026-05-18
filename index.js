@@ -3,15 +3,6 @@ let page = 1;
 let pageSize = 20;
 let sorted = [...villains];
 
-// const Interval = setInterval(() => {
-//   if (villains.length > 0) {
-//     Display();
-//     clearInterval(Interval);
-//   } else {
-//     fetchData();
-//   }
-// }, 5000);
-
 const tbody = document.querySelector("#villains-table tbody");
 const button = document.getElementById("load");
 
